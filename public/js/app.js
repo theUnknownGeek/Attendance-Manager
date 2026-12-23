@@ -1,4 +1,4 @@
-import { api } from './api.js';
+import { api, buildApiUrl } from './api.js';
 import {
   escapeHtml,
   getInitials,
@@ -674,7 +674,7 @@ function renderPayrollView() {
       </div>
       <div class="header-actions">
         ${renderMonthPickerHtml()}
-        <a class="btn btn-secondary" href="/api/payroll/export?month=${encodeURIComponent(p.month)}" download>
+        <a class="btn btn-secondary" href="${escapeHtml(buildApiUrl('payroll/export', { month: p.month }))}" download>
           ${ICONS.download} Export CSV
         </a>
       </div>
@@ -1168,7 +1168,7 @@ function renderSettingsView() {
                 : 'All data is safely stored locally on disk in <code>data/attendance.json</code>. Connect a PostgreSQL database (<code>DATABASE_URL</code>) or deploy to Vercel for multi-device sync.'}
         </p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
-          <a class="btn btn-secondary" href="/api/backup" download>${ICONS.download} Download JSON Backup</a>
+          <a class="btn btn-secondary" href="${escapeHtml(buildApiUrl('backup'))}" download>${ICONS.download} Download JSON Backup</a>
           <label class="btn btn-secondary" style="cursor:pointer;">
             ${ICONS.upload} Restore Backup
             <input type="file" id="restoreFileInput" accept="application/json,.json" hidden />

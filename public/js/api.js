@@ -1,3 +1,14 @@
+export function buildApiUrl(route, params = {}) {
+  const cleanRoute = String(route || '').replace(/^\/+/, '').replace(/^api\//, '');
+  const search = new URLSearchParams({ __path: cleanRoute });
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null) {
+      search.set(k, String(v));
+    }
+  }
+  return `/api/index?${search.toString()}`;
+}
+
 async function request(url, options = {}) {
   const opts = {
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
@@ -18,25 +29,25 @@ async function request(url, options = {}) {
 }
 
 export const api = {
-  getState: () => request('/api/state'),
-  getDay: (date) => request(`/api/attendance/day?date=${encodeURIComponent(date)}`),
-  markAttendance: (payload) => request('/api/attendance/mark', { method: 'POST', body: payload }),
+  getState: () => request(buildApiUrl('state')),
+  getDay: (date) => request(buildApiUrl('attendance/day', { date })),
+  markAttendance: (payload) => request(buildApiUrl('attendance/mark'), { method: 'POST', body: payload }),
   lockDay: (date, allowPartial = false) =>
-    request('/api/attendance/lock', { method: 'POST', body: { date, allowPartial } }),
-  getMonthMatrix: (month) => request(`/api/attendance/month?month=${encodeURIComponent(month)}`),
-  getPayroll: (month) => request(`/api/payroll?month=${encodeURIComponent(month)}`),
-  getStaff: () => request('/api/staff'),
-  addStaff: (payload) => request('/api/staff', { method: 'POST', body: payload }),
+    request(buildApiUrl('attendance/lock'), { method: 'POST', body: { date, allowPartial } }),
+  getMonthMatrix: (month) => request(buildApiUrl('attendance/month', { month })),
+  getPayroll: (month) => request(buildApiUrl('payroll', { month })),
+  getStaff: () => request(buildApiUrl('staff')),
+  addStaff: (payload) => request(buildApiUrl('staff'), { method: 'POST', body: payload }),
   updateStaff: (id, payload) =>
-    request(`/api/staff/${encodeURIComponent(id)}`, { method: 'PUT', body: payload }),
+    request(buildApiUrl(`staff/${encodeURIComponent(id)}`), { method: 'PUT', body: payload }),
   archiveStaff: (id) =>
-    request(`/api/staff/${encodeURIComponent(id)}/archive`, { method: 'POST' }),
+    request(buildApiUrl(`staff/${encodeURIComponent(id)}/archive`), { method: 'POST' }),
   restoreStaff: (id) =>
-    request(`/api/staff/${encodeURIComponent(id)}/restore`, { method: 'POST' }),
-  updateSettings: (payload) => request('/api/settings', { method: 'PUT', body: payload }),
-  getAudit: () => request('/api/audit'),
+    request(buildApiUrl(`staff/${encodeURIComponent(id)}/restore`), { method: 'POST' }),
+  updateSettings: (payload) => request(buildApiUrl('settings'), { method: 'PUT', body: payload }),
+  getAudit: () => request(buildApiUrl('audit')),
   restoreBackup: (jsonObj) =>
-    request('/api/backup/restore', { method: 'POST', body: jsonObj }),
-  loadDemo: () => request('/api/demo/load', { method: 'POST' }),
-  clearDemo: () => request('/api/demo/clear', { method: 'POST' }),
+    request(buildApiUrl('backup/restore'), { method: 'POST', body: jsonObj }),
+  loadDemo: () => request(buildApiUrl('demo/load'), { method: 'POST' }),
+  clearDemo: () => request(buildApiUrl('demo/clear'), { method: 'POST' }),
 };

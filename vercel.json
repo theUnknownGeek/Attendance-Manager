@@ -1,10 +1,4 @@
 {
-  "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "/api/index.js?__path=:path*"
-    }
-  ],
   "functions": {
     "api/index.js": {
       "includeFiles": "{lib,db}/**"

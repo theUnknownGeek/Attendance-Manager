@@ -3,7 +3,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { handleApi, sendError } = require('./lib/api');
+const { handleApi, resolveApiUrl, sendError } = require('./lib/api');
 const { loadDb } = require('./lib/storage');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -55,8 +55,8 @@ function serveStatic(req, res, url) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-    if (url.pathname.startsWith('/api/')) {
-      await handleApi(req, res, url);
+    if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
+      await handleApi(req, res, resolveApiUrl(req));
     } else {
       serveStatic(req, res, url);
     }
